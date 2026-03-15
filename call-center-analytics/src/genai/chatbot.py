@@ -29,7 +29,7 @@ load_dotenv()  # loads .env from cwd
 
 HF_TOKEN           = os.getenv("HF_TOKEN", "")
 HF_EMBEDDING_MODEL = os.getenv("HF_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-HF_LLM_REPO        = os.getenv("HF_LLM_REPO", "HuggingFaceH4/zephyr-7b-beta")
+HF_LLM_REPO        = os.getenv("HF_LLM_REPO", "meta-llama/Meta-Llama-3-8B-Instruct")
 INDEX_PATH         = os.path.join(os.path.dirname(__file__), "faiss_index")
 
 RAW_CSV = os.path.join(
@@ -40,19 +40,24 @@ RAW_CSV = os.path.join(
 # ── Lazy imports ──────────────────────────────────────────────────────────────
 
 def _check_deps():
+    import importlib.util
     missing = []
-    for pkg in ["langchain_core", "langchain_community", "langchain_huggingface",
-                "langchain_text_splitters", "faiss", "sentence_transformers",
-                "huggingface_hub"]:
-        try:
-            __import__(pkg)
-        except ImportError:
-            missing.append(pkg)
+    pkg_map = {
+        "langchain_core":          "langchain-core",
+        "langchain_community":     "langchain-community",
+        "langchain_huggingface":   "langchain-huggingface",
+        "langchain_text_splitters":"langchain-text-splitters",
+        "faiss":                   "faiss-cpu",
+        "sentence_transformers":   "sentence-transformers",
+        "huggingface_hub":         "huggingface-hub",
+    }
+    for pkg, install_name in pkg_map.items():
+        if importlib.util.find_spec(pkg) is None:
+            missing.append(install_name)
     if missing:
         raise ImportError(
             f"Missing packages: {missing}\n"
-            "Run: pip install langchain-core langchain-community langchain-huggingface "
-            "langchain-text-splitters faiss-cpu sentence-transformers huggingface-hub"
+            f"Run: pip install {' '.join(missing)}"
         )
     if not HF_TOKEN:
         raise ValueError(
@@ -158,15 +163,17 @@ def build_index() -> None:
 # ── LLM via HuggingFace Inference API ────────────────────────────────────────
 
 class _ZephyrLLM:
-    """Thin wrapper around huggingface_hub.InferenceClient for Zephyr chat."""
+    """Thin wrapper around huggingface_hub.InferenceClient for chat models."""
 
     def __init__(self):
         from huggingface_hub import InferenceClient
         self.client = InferenceClient(model=HF_LLM_REPO, token=HF_TOKEN)
 
     def invoke(self, prompt: str) -> str:
-        # Zephyr uses chat_completion with role-based messages
-        messages = [{"role": "user", "content": prompt}]
+        messages = [
+            {"role": "system", "content": "You are CallIQ, a helpful call center analytics assistant. Answer concisely using the provided statistics."},
+            {"role": "user",   "content": prompt},
+        ]
         response = self.client.chat_completion(
             messages=messages,
             max_tokens=512,
@@ -186,7 +193,6 @@ class _ZephyrLLM:
 # ── RAG chain ─────────────────────────────────────────────────────────────────
 
 PROMPT_TEMPLATE = """\
-<|system|>
 You are CallIQ, an AI assistant for a call center analytics platform.
 You have access to a dataset of {total_calls} calls with quality scores, compliance data, and transcripts.
 
@@ -196,10 +202,10 @@ Dataset Statistics:
 Relevant transcript excerpts:
 {context}
 
-Answer questions clearly and concisely using the statistics above. If the answer is directly in the stats, use those exact numbers. Do not make up data.</s>
-<|user|>
-{question}</s>
-<|assistant|>"""
+Answer the following question clearly and concisely using the statistics above. If the answer is directly in the stats, use those exact numbers. Do not make up data.
+
+Question: {question}
+Answer:"""
 
 
 def load_chain():
@@ -246,12 +252,7 @@ def load_chain():
 def ask(question: str, chain=None) -> str:
     if chain is None:
         chain = load_chain()
-    raw = chain.invoke(question)
-    # Strip any echoed prompt tags Zephyr might include
-    for tag in ["<|assistant|>", "<|user|>", "<|system|>"]:
-        if tag in raw:
-            raw = raw.split(tag)[-1]
-    return raw.strip()
+    return chain.invoke(question).strip()
 
 
 # ── CLI ───────────────────────────────────────────────────────────────────────

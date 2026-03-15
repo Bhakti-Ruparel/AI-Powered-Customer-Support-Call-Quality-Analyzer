@@ -33,7 +33,7 @@ async function runPrediction() {
     hold_seconds:           holdSec,
     acw_seconds:            acwSec,
     in_queue_seconds:       queueSec,
-    // feature fields read by the model
+    hold_count:             0,
     agent_word_count:       agentWc,
     customer_word_count:    custWc,
     talk_ratio:             talkRatio,
@@ -47,10 +47,6 @@ async function runPrediction() {
     hour_of_day:            new Date().getHours(),
     day_of_week:            new Date().getDay(),
     is_weekend:             [0,6].includes(new Date().getDay()) ? 1 : 0,
-    totalDurationSeconds:   duration,
-    holdSeconds:            holdSec,
-    ACWSeconds:             acwSec,
-    inQueueSeconds:         queueSec,
   };
 
   const btn = document.querySelector('.btn-full');
@@ -82,7 +78,7 @@ async function runPrediction() {
     document.getElementById('result-card').style.display = 'none';
     document.getElementById('error-card').style.display  = 'block';
     document.querySelector('#error-card p').textContent  =
-      `Could not reach the API. Make sure the server is running at http://localhost:8001 and open this page via http://localhost:8001/predict-page`;
+      `Could not reach the API. Make sure the server is running at http://localhost:8000 and open this page via http://localhost:8000/predict-page`;
   } finally {
     btn.textContent = '🔮 Predict Quality';
     btn.disabled = false;
