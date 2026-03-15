@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — CallIQ</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">📞 CallIQ</div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/dashboard" class="active">Dashboard</a></li>
+    <li><a href="/predict-page">Predict Quality</a></li>
+    <li><a href="/framework-page">Framework</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <h1>Analytics Dashboard</h1>
+  <p>Real-time call center performance overview</p>
+</div>
+
+<!-- ── PERSONA TABS ── -->
+<div class="persona-bar">
+  <button class="persona-btn active" data-persona="all"        onclick="switchPersona(this)">📊 Overview</button>
+  <button class="persona-btn"        data-persona="manager"    onclick="switchPersona(this)">👔 Manager</button>
+  <button class="persona-btn"        data-persona="operations" onclick="switchPersona(this)">⚙️ Operations</button>
+  <button class="persona-btn"        data-persona="cx"         onclick="switchPersona(this)">💬 CX Manager</button>
+  <button class="persona-btn"        data-persona="agent"      onclick="switchPersona(this)">🎧 Agent</button>
+  <button class="persona-btn"        data-persona="product"    onclick="switchPersona(this)">📦 Product</button>
+  <button class="persona-btn"        data-persona="datascience"onclick="switchPersona(this)">🔬 Data Science</button>
+  <button class="persona-btn"        data-persona="customer"   onclick="switchPersona(this)">🧑 Customer Insights</button>
+</div>
+
+<!-- Persona insight cards (hidden by default, shown per persona) -->
+<div class="persona-insights" id="persona-insights" style="display:none">
+  <div id="persona-cards" class="persona-cards"></div>
+</div>
+<!-- ── CUSTOMER INSIGHTS PANEL (shown when customer persona active) ── -->
+<section id="customer-insights-panel" style="display:none; padding: 0 4rem 2rem">
+
+  <!-- Sentiment + Emotion row -->
+  <div class="charts-grid" style="margin-bottom:0">
+    <div class="chart-card">
+      <h3>Sentiment Distribution</h3>
+      <canvas id="chart-sentiment"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Detected Emotions</h3>
+      <canvas id="chart-emotions"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Issue Categories</h3>
+      <canvas id="chart-issues"></canvas>
+    </div>
+  </div>
+
+  <!-- Signal flags row -->
+  <div class="kpi-row" style="margin-top:1.5rem" id="signal-kpis">
+    <div class="kpi-card" style="border-top:3px solid #ef4444">
+      <div class="kpi-icon">🚨</div>
+      <div class="kpi-val" id="sig-escalation">—</div>
+      <div class="kpi-label">Escalation Requests</div>
+    </div>
+    <div class="kpi-card" style="border-top:3px solid #f59e0b">
+      <div class="kpi-icon">🔁</div>
+      <div class="kpi-val" id="sig-repeat">—</div>
+      <div class="kpi-label">Repeat Contacts</div>
+    </div>
+    <div class="kpi-card" style="border-top:3px solid #22c55e">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-val" id="sig-resolution">—</div>
+      <div class="kpi-label">Resolution Signals</div>
+    </div>
+    <div class="kpi-card" style="border-top:3px solid #6c63ff">
+      <div class="kpi-icon">⚡</div>
+      <div class="kpi-val" id="sig-urgency">—</div>
+      <div class="kpi-label">Urgency Signals</div>
+    </div>
+  </div>
+
+  <!-- Transcript browser -->
+  <div class="chart-card" style="margin-top:1.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+      <h3 style="margin:0">📄 Browse Transcripts by Issue</h3>
+      <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+        <select id="issue-filter" onchange="loadTranscriptTable(1)"
+          style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.35rem .7rem;color:var(--text);font-size:.85rem">
+          <option value="">All Issues</option>
+        </select>
+        <select id="sentiment-filter" onchange="loadTranscriptTable(1)"
+          style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.35rem .7rem;color:var(--text);font-size:.85rem">
+          <option value="">All Sentiments</option>
+          <option value="Negative">Negative</option>
+          <option value="Neutral">Neutral</option>
+          <option value="Positive">Positive</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="transcript-table">
+        <thead>
+          <tr>
+            <th>Contact ID</th><th>Issue</th><th>Sentiment</th>
+            <th>Emotions</th><th>Flags</th><th>Quality</th><th>Skill Queue</th><th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="transcript-tbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="transcript-pagination"></div>
+  </div>
+
+</section>
+
+<!-- ── KPI CARDS ── -->
+<!-- ── KPI CARDS ── -->
+<section class="kpi-row" id="kpi-row">
+  <div class="kpi-card">
+    <div class="kpi-icon">📞</div>
+    <div class="kpi-val" id="kpi-total">—</div>
+    <div class="kpi-label">Total Calls</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon">⏱️</div>
+    <div class="kpi-val" id="kpi-dur">—</div>
+    <div class="kpi-label">Avg Duration (min)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon">⭐</div>
+    <div class="kpi-val" id="kpi-score">—</div>
+    <div class="kpi-label">Avg Quality Score</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon">✅</div>
+    <div class="kpi-val" id="kpi-good">—</div>
+    <div class="kpi-label">Good Calls %</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon">⏸️</div>
+    <div class="kpi-val" id="kpi-hold">—</div>
+    <div class="kpi-label">Calls with Hold</div>
+  </div>
+</section>
+
+<!-- ── CHARTS ROW 1 ── -->
+<section class="charts-grid">
+  <div class="chart-card">
+    <h3>Quality Label Distribution</h3>
+    <canvas id="chart-quality"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Criteria Pass Rates</h3>
+    <canvas id="chart-criteria"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Avg Quality Score by Skill Queue</h3>
+    <canvas id="chart-skills"></canvas>
+  </div>
+</section>
+
+<!-- ── CHARTS ROW 2 ── -->
+<section class="charts-grid">
+  <div class="chart-card chart-wide">
+    <h3>Daily Call Volume</h3>
+    <canvas id="chart-daily"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Call Volume by Hour</h3>
+    <canvas id="chart-hourly"></canvas>
+  </div>
+</section>
+
+<!-- ── CHARTS ROW 3 ── -->
+<section class="charts-grid">
+  <div class="chart-card">
+    <h3>Handle Time Distribution</h3>
+    <canvas id="chart-duration"></canvas>
+  </div>
+  <div class="chart-card chart-wide">
+    <h3>Recent Calls</h3>
+    <div class="table-wrap">
+      <table class="data-table" id="calls-table">
+        <thead>
+          <tr>
+            <th>Contact ID</th><th>Quality</th><th>Score</th>
+            <th>Skill Queue</th><th>Duration (min)</th><th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="calls-tbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</section>
+
+<!-- ── LIVE FEED ── -->
+<section style="padding: 0 4rem 2rem">
+  <div class="chart-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <h3 style="margin:0">⚡ Live Ingestion Feed</h3>
+      <div style="display:flex;gap:.7rem;align-items:center">
+        <span class="live-dot" id="live-dot"></span>
+        <span id="live-status" style="font-size:.82rem;color:var(--text-muted)">Idle</span>
+        <input type="number" id="sim-n" value="5" min="1" max="100"
+               style="width:60px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.3rem .5rem;color:var(--text);font-size:.85rem"/>
+        <button class="btn btn-primary" style="padding:.4rem 1rem;font-size:.85rem" onclick="runSimulation()">▶ Simulate</button>
+        <button class="btn btn-outline"  style="padding:.4rem 1rem;font-size:.85rem" onclick="clearFeed()">Clear</button>
+      </div>
+    </div>
+    <div id="live-feed" style="height:220px;overflow-y:auto;font-size:.82rem;font-family:monospace;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.8rem"></div>
+    <div style="display:flex;gap:1.5rem;margin-top:.8rem;font-size:.82rem;color:var(--text-muted)">
+      <span>Live total: <strong id="live-total">0</strong></span>
+      <span>Avg predicted score: <strong id="live-avg-score">—</strong></span>
+      <span>Avg framework score: <strong id="live-avg-fw">—</strong></span>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>© 2026 CallIQ Analytics Platform</p>
+</footer>
+
+<script src="/static/js/main.js"></script>
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>

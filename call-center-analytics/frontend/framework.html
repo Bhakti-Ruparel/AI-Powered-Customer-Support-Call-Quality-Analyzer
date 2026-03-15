@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quality Framework CallIQ</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">📞 CallIQ</div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/dashboard">Dashboard</a></li>
+    <li><a href="/predict-page">Predict Quality</a></li>
+    <li><a href="/framework-page" class="active">Framework</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <h1>⚙️ Quality Framework Manager</h1>
+  <p>Configure the hierarchical Sections → Sub-sections → Criteria used to evaluate call quality. Changes apply immediately, no code changes needed.</p>
+</div>
+
+<!-- Overview KPIs -->
+<div class="kpi-row" id="fw-kpis">
+  <div class="kpi-card"><div class="kpi-icon">📊</div><div class="kpi-val" id="fw-mean">—</div><div class="kpi-label">Avg Framework Score</div></div>
+  <div class="kpi-card"><div class="kpi-icon">✅</div><div class="kpi-val" id="fw-good">—</div><div class="kpi-label">Good Calls %</div></div>
+  <div class="kpi-card"><div class="kpi-icon">⚠️</div><div class="kpi-val" id="fw-partial">—</div><div class="kpi-label">Partial Calls %</div></div>
+  <div class="kpi-card"><div class="kpi-icon">❌</div><div class="kpi-val" id="fw-bad">—</div><div class="kpi-label">Bad Calls %</div></div>
+</div>
+
+<div class="fw-layout">
+  <!-- Left: framework tree editor -->
+  <div class="fw-editor-panel">
+    <div class="fw-toolbar">
+      <span class="fw-version" id="fw-version">v1.0</span>
+      <div style="display:flex;gap:.6rem">
+        <button class="btn btn-outline" onclick="addSection()">+ Section</button>
+        <button class="btn btn-primary" onclick="saveFramework()">💾 Save Changes</button>
+      </div>
+    </div>
+    <div id="fw-tree"></div>
+  </div>
+
+  <!-- Right: score a call -->
+  <div class="fw-score-panel">
+    <h2>Score a Call</h2>
+    <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:1.2rem">Enter a Contact ID to evaluate it against the current framework.</p>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Contact ID</label>
+      <input type="number" id="score-contact-id" placeholder="e.g. 624279072949"/>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="scoreCall()">Evaluate Call</button>
+    <div id="score-result" style="margin-top:1.5rem"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>© 2026 CallIQ Analytics Platform · Quality Framework Manager</p>
+</footer>
+
+<script src="/static/js/main.js"></script>
+<script src="/static/js/framework.js"></script>
+</body>
+</html>

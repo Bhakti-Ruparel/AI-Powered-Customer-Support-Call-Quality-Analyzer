@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Call Center Analytics</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="navbar">
+  <div class="nav-brand">📞 CallIQ</div>
+  <ul class="nav-links">
+    <li><a href="/" class="active">Home</a></li>
+    <li><a href="/dashboard">Dashboard</a></li>
+    <li><a href="/predict-page">Predict Quality</a></li>
+    <li><a href="/framework-page">Framework</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>Call Center <span class="accent">Analytics</span> Platform</h1>
+    <p>AI-powered quality monitoring, real-time insights, and intelligent call analysis for your support team.</p>
+    <div class="hero-btns">
+      <a href="/dashboard" class="btn btn-primary">View Dashboard</a>
+      <a href="/predict-page" class="btn btn-outline">Predict Quality</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="stat-cards">
+      <div class="stat-card" id="hero-total">
+        <span class="stat-num" id="h-total">—</span>
+        <span class="stat-label">Total Calls</span>
+      </div>
+      <div class="stat-card" id="hero-score">
+        <span class="stat-num" id="h-score">—</span>
+        <span class="stat-label">Avg Quality Score</span>
+      </div>
+      <div class="stat-card" id="hero-dur">
+        <span class="stat-num" id="h-dur">—</span>
+        <span class="stat-label">Avg Duration (min)</span>
+      </div>
+      <div class="stat-card" id="hero-good">
+        <span class="stat-num" id="h-good">—</span>
+        <span class="stat-label">Good Calls %</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features">
+  <h2 class="section-title">What We Offer</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Live Analytics</h3>
+      <p>Real-time dashboards covering call volume, quality scores, skill queue performance, and compliance rates.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>ML Quality Prediction</h3>
+      <p>Predict whether a call will be rated GOOD, PARTIAL, or BAD before QA review using our trained model.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💬</div>
+      <h3>AI Chatbot</h3>
+      <p>Ask natural language questions about your call data and get instant, data-driven answers.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h3>Persona Insights</h3>
+      <p>Tailored views for Managers, Operations, CX, Agents, Product, and Data Science teams.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── CHATBOT ── -->
+<section class="chatbot-section" id="chatbot">
+  <div class="chatbot-wrapper">
+    <div class="chatbot-header">
+      <span class="bot-avatar">🤖</span>
+      <div>
+        <h2>Ask CallIQ Assistant</h2>
+        <p>Ask anything about your call center data</p>
+      </div>
+    </div>
+
+    <div class="chat-window" id="chat-window">
+      <div class="msg bot-msg">
+        <span class="msg-avatar">🤖</span>
+        <div class="msg-bubble">
+          Hi! I'm CallIQ Assistant. Ask me anything about your call center data —
+          quality scores, call volumes, compliance rates, skill queues, and more.
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-suggestions">
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">How many total calls?</button>
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">What is the average call duration?</button>
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">What is the greeting pass rate?</button>
+      <button class="suggestion-chip" onclick="sendSuggestion(this)">Which skill queue performs best?</button>
+    </div>
+
+    <div class="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Type your question…" autocomplete="off"
+             onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <p>© 2026 CallIQ Analytics Platform · Built with FastAPI + Vanilla JS</p>
+</footer>
+
+<script src="/static/js/main.js"></script>
+<script>
+  // Load hero KPIs
+  fetch('/stats/overview')
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('h-total').textContent = d.total_calls.toLocaleString();
+      document.getElementById('h-score').textContent = d.avg_quality_score;
+      document.getElementById('h-dur').textContent   = d.avg_duration_min;
+      document.getElementById('h-good').textContent  = d.good_calls_pct + '%';
+    }).catch(() => {});
+</script>
+</body>
+</html>

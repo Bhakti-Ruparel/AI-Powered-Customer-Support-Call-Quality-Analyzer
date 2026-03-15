@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Predict Quality — CallIQ</title>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">📞 CallIQ</div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/dashboard">Dashboard</a></li>
+    <li><a href="/predict-page" class="active">Predict Quality</a></li>
+    <li><a href="/framework-page">Framework</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <h1>Predict Call Quality</h1>
+  <p>Enter call features to get an AI quality prediction</p>
+</div>
+
+<section class="predict-layout">
+
+  <!-- ── FORM ── -->
+  <div class="predict-form-card">
+    <h2>Call Features</h2>
+    <form id="predict-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Agent Word Count</label>
+          <input type="number" id="f-agent-wc" value="70" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>Customer Word Count</label>
+          <input type="number" id="f-cust-wc" value="25" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>Total Duration (sec)</label>
+          <input type="number" id="f-duration" value="900" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>Hold Seconds</label>
+          <input type="number" id="f-hold" value="0" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>Queue Seconds</label>
+          <input type="number" id="f-queue" value="30" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>ACW Seconds</label>
+          <input type="number" id="f-acw" value="15" min="0"/>
+        </div>
+        <div class="form-group">
+          <label>Has Greeting?</label>
+          <select id="f-greeting">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Has Authentication?</label>
+          <select id="f-auth">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Has Closing?</label>
+          <select id="f-closing">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Silence Count</label>
+          <input type="number" id="f-silence" value="0" min="0"/>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" onclick="runPrediction()">
+        🔮 Predict Quality
+      </button>
+    </form>
+  </div>
+
+  <!-- ── RESULT ── -->
+  <div class="predict-result-card" id="result-card" style="display:none">
+    <h2>Prediction Result</h2>
+    <div class="result-label-badge" id="result-badge">—</div>
+    <div class="result-metrics">
+      <div class="result-metric">
+        <span class="result-metric-val" id="result-score">—</span>
+        <span class="result-metric-label">Quality Score</span>
+      </div>
+      <div class="result-metric">
+        <span class="result-metric-val" id="result-conf">—</span>
+        <span class="result-metric-label">Confidence</span>
+      </div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-bar-track">
+        <div class="score-bar-fill" id="score-bar"></div>
+      </div>
+      <span id="score-bar-label">0 / 100</span>
+    </div>
+    <div class="result-tip" id="result-tip"></div>
+  </div>
+
+  <!-- ── ERROR ── -->
+  <div class="predict-result-card error-card" id="error-card" style="display:none">
+    <h2>⚠️ Model Not Ready</h2>
+    <p>The ML model hasn't been trained yet. Run the following command first:</p>
+    <pre>python src/ml/train_model.py \
+  --data data/processed/call_center_labelled_processed.csv \
+  --out src/ml/models</pre>
+  </div>
+
+</section>
+
+<footer class="footer">
+  <p>© 2026 CallIQ Analytics Platform</p>
+</footer>
+
+<script src="/static/js/main.js"></script>
+<script src="/static/js/predict.js"></script>
+</body>
+</html>

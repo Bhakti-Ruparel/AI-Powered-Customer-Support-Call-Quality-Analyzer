@@ -1,0 +1,121 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "opening",
+      "name": "Opening",
+      "weight": 150,
+      "enabled": true,
+      "subsections": [
+        {
+          "id": "greeting",
+          "name": "Greeting",
+          "weight": 50,
+          "enabled": true,
+          "criteria": [
+            {
+              "id": "c1_greeting_pass",
+              "name": "Agent greeted the customer professionally",
+              "weight": 100,
+              "enabled": true,
+              "dataset_col": "c1_greeting_pass"
+            }
+          ]
+        },
+        {
+          "id": "authentication",
+          "name": "Authentication",
+          "weight": 50,
+          "enabled": true,
+          "criteria": [
+            {
+              "id": "c2_authentication_pass",
+              "name": "Agent verified customer identity",
+              "weight": 100,
+              "enabled": true,
+              "dataset_col": "c2_authentication_pass"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "handling",
+      "name": "Call Handling",
+      "weight": 50,
+      "enabled": true,
+      "subsections": [
+        {
+          "id": "assistance",
+          "name": "Offer of Assistance",
+          "weight": 60,
+          "enabled": true,
+          "criteria": [
+            {
+              "id": "c3_offer_assistance_pass",
+              "name": "Agent offered appropriate assistance",
+              "weight": 100,
+              "enabled": true,
+              "dataset_col": "c3_offer_assistance_pass"
+            }
+          ]
+        },
+        {
+          "id": "efficiency",
+          "name": "Efficiency",
+          "weight": 100,
+          "enabled": true,
+          "criteria": [
+            {
+              "id": "low_hold_time",
+              "name": "Hold time under 2 minutes",
+              "weight": 50,
+              "enabled": true,
+              "dataset_col": null,
+              "computed": "holdSeconds < 120"
+            },
+            {
+              "id": "low_acw",
+              "name": "ACW under 3 minutes",
+              "weight": 50,
+              "enabled": true,
+              "dataset_col": null,
+              "computed": "ACWSeconds < 180"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "name": "Closing",
+      "weight": 20,
+      "enabled": true,
+      "subsections": [
+        {
+          "id": "wrap_up",
+          "name": "Wrap-up",
+          "weight": 100,
+          "enabled": true,
+          "criteria": [
+            {
+              "id": "short_duration",
+              "name": "Call resolved within 20 minutes",
+              "weight": 50,
+              "enabled": true,
+              "dataset_col": null,
+              "computed": "totalDurationSeconds < 1200"
+            },
+            {
+              "id": "crit_1773494693468",
+              "name": "Greeting",
+              "weight": 50,
+              "enabled": true,
+              "dataset_col": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

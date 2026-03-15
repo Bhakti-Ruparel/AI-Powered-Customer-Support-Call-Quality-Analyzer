@@ -1,0 +1,39 @@
+# Core data
+pandas>=2.0
+numpy>=1.26
+scikit-learn>=1.4
+
+# API
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.0
+python-multipart>=0.0.9
+aiofiles>=23.0
+
+# Dashboard
+streamlit>=1.33
+plotly>=5.20
+
+# Database
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+
+# Notebooks
+jupyter>=1.0
+ipykernel>=6.0
+
+# GenAI / RAG — HuggingFace (optional — comment out if not using)
+langchain-core>=0.2
+langchain-community>=0.2
+langchain-huggingface>=0.1
+langchain-text-splitters>=0.2
+faiss-cpu>=1.8
+sentence-transformers>=2.7
+transformers>=4.40
+torch>=2.2
+huggingface-hub>=0.23
+tf-keras>=2.16          # fixes Keras 3 / transformers conflict
+
+# Utilities
+python-dotenv>=1.0
+tqdm>=4.66
